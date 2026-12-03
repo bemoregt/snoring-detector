@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep Snoring Detector — 코골이 구간만 자동 녹음하는 앱</title>
+<meta name="description" content="기준선 스펙트로그램과 비교해, 밤사이 코골이로 의심되는 구간만 자동으로 녹음하는 macOS 앱 · 웹앱.">
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c1220;
+    --panel: #121b30;
+    --panel-2: #0f1526;
+    --border: #243256;
+    --text: #eef1f8;
+    --text-dim: #9aa6c4;
+    --accent: #e23b3b;
+    --accent-soft: #ff8a7a;
+    --moon: #f0ece0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.7;
+  }
+  h1, h2 { font-family: "IBM Plex Sans KR", -apple-system, sans-serif; text-wrap: balance; }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero { padding: 88px 0 56px; text-align: center; }
+  .icon {
+    width: 96px; height: 96px;
+    border-radius: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 32px rgba(226,59,59,0.3);
+  }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; letter-spacing: -0.01em; }
+  .tagline { color: var(--text-dim); font-size: 1.1rem; max-width: 560px; margin: 0 auto 36px; }
+
+  .install {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 10px 14px 20px; max-width: 100%;
+  }
+  .install code {
+    font-family: "SF Mono", Menlo, monospace; font-size: 0.95rem;
+    color: var(--accent-soft); white-space: nowrap; overflow-x: auto;
+  }
+  .install button {
+    flex-shrink: 0; background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; padding: 9px 16px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .install button:hover { background: #c92f2f; }
+  .install-row { display: flex; justify-content: center; margin-bottom: 14px; }
+  .alt-install { color: var(--text-dim); font-size: 0.9rem; }
+  .alt-install code { color: var(--text-dim); background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; }
+
+  .platform-tabs {
+    display: inline-flex; gap: 6px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 12px; padding: 5px; margin-bottom: 22px;
+  }
+  .platform-tab {
+    appearance: none; border: none; background: transparent; color: var(--text-dim);
+    font-family: inherit; font-size: 0.92rem; font-weight: 600;
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+  }
+  .platform-tab.active { background: var(--accent); color: #fff; }
+  .platform-panel { display: none; }
+  .platform-panel.active { display: block; }
+
+  .webapp-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+    font-size: 1.02rem; padding: 14px 26px; border-radius: 12px; margin-bottom: 14px;
+  }
+  .webapp-cta:hover { background: #c92f2f; }
+
+  .browser-support {
+    text-align: left; max-width: 480px; margin: 20px auto 0;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px; font-size: 0.88rem; color: var(--text-dim);
+  }
+  .browser-support b { color: var(--text); }
+  .browser-support ul { margin: 8px 0 0; padding-left: 18px; }
+  .browser-support li { margin-bottom: 4px; }
+
+  .shot {
+    width: 100%; border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.45); margin: 48px 0 64px; display: block;
+  }
+
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 64px; }
+  .feature { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px; }
+  .feature h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .feature p { color: var(--text-dim); font-size: 0.92rem; margin: 0; }
+
+  .formula {
+    background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 10px;
+    padding: 20px 24px; margin-bottom: 64px;
+  }
+  .formula h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .formula p { color: var(--text-dim); margin: 0 0 8px; font-size: 0.95rem; }
+  .formula code {
+    font-family: "SF Mono", Menlo, monospace; color: var(--accent-soft);
+    background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 5px;
+  }
+
+  .theme-dots { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+  .theme-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); }
+
+  footer {
+    text-align: center; color: var(--text-dim); font-size: 0.9rem;
+    padding: 32px 0 72px; border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent-soft); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .features { grid-template-columns: 1fr; }
+    .install { flex-direction: column; align-items: stretch; }
+    .install code { white-space: normal; word-break: break-all; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img class="icon" src="assets/icon.png" alt="Sleep Snoring Detector 아이콘">
+      <h1>Sleep Snoring Detector</h1>
+      <p class="tagline">잠든 사이의 '조용한 방 소리'를 기준선으로 삼아, 통계적으로 가장 튀는 상위 X% 구간만 코골이로 판정해 자동으로 녹음하는 앱</p>
+
+      <div class="platform-tabs" role="tablist">
+        <button class="platform-tab active" data-target="mac-panel">🖥️ Mac</button>
+        <button class="platform-tab" data-target="web-panel">🌐 웹(Chrome)</button>
+      </div>
+
+      <div id="mac-panel" class="platform-panel active">
+        <div class="install-row">
+          <div class="install">
+            <code id="install-cmd">brew install --cask bemoregt/tap/snoring-detector</code>
+            <button onclick="copyInstall('install-cmd', this)">복사</button>
+          </div>
+        </div>
+        <p class="alt-install">Apple Silicon Mac(M1/M2/M3/M4) 전용입니다. Homebrew가 없다면 <a href="https://github.com/bemoregt/snoring-detector" style="color:var(--text-dim)">소스에서 직접 빌드</a>할 수도 있습니다.</p>
+      </div>
+
+      <div id="web-panel" class="platform-panel">
+        <p class="alt-install" style="margin-bottom:16px">설치 없이 브라우저에서 바로 쓰는 버전입니다. 녹음하는 동안 <b style="color:var(--text)">탭을 열어두고 화면이 꺼지지 않게</b> 해주세요.</p>
+        <a class="webapp-cta" href="app/index.html">🌙 웹앱 열기</a>
+        <div class="browser-support">
+          <b>브라우저 호환성</b>
+          <ul>
+            <li>✅ <b>Chrome / Edge</b> — 폴더를 지정해 코골이 구간을 바로 저장</li>
+            <li>⚠️ <b>Brave</b> — 폴더 지정 저장이 기본적으로 꺼져 있어 <code>brave://flags/#file-system-access-api</code>에서 켜지 않으면, 코골이 구간이 다운로드 폴더에 개별 파일로 저장됩니다</li>
+            <li>❌ <b>Safari / Firefox</b> — 폴더 저장 API 미지원 (다운로드 폴백도 동작은 하지만 권장하지 않음)</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <img class="shot" src="assets/screenshot.png" alt="Sleep Snoring Detector 앱 스크린샷 — 스펙트로그램과 거리 히스토리 그래프">
+
+    <section class="features">
+      <div class="feature">
+        <h2>🌙 기준선 비교</h2>
+        <p>처음 몇 분의 '조용한 방 소리' 스펙트로그램으로 기준선을 만들고, 이후 모든 구간을 그 기준선과 비교합니다.</p>
+      </div>
+      <div class="feature">
+        <h2>📊 적응형 임계값</h2>
+        <p>지금까지의 거리 분포 중 상위 X%만 코골이로 판정 — 사람마다, 밤마다 다른 '보통 소리' 수준에 자동으로 맞춰집니다.</p>
+      </div>
+      <div class="feature">
+        <h2>🔒 로컬 전용</h2>
+        <p>Mac 앱은 네트워크 통신이 전혀 없습니다. 웹앱도 녹음 파일을 서버로 전송하지 않고 내 컴퓨터에만 저장합니다.</p>
+      </div>
+      <div class="feature">
+        <h2>🎨 3가지 테마</h2>
+        <p>화이트 · 다크 · 🎄 크리스마스 테마를 Mac 앱과 웹앱 모두에서 고를 수 있습니다.</p>
+        <div class="theme-dots">
+          <span class="theme-dot" style="background:#f0f0f0"></span>
+          <span class="theme-dot" style="background:#2b2b2b"></span>
+          <span class="theme-dot" style="background:#0f2a1c"></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="formula">
+      <h2>코골이는 어떻게 판정되나요</h2>
+      <p>마이크 입력을 1분 단위로 나눠 스펙트로그램(0~4000Hz)을 계산하고, 처음 <code>Baseline</code>분 동안의 구간별 <b>median</b>을 조용한 방의 기준선으로 삼습니다.</p>
+      <p>이후 매 구간마다 기준선과의 정규화된 거리를 구하고, 지금까지의 거리 중 <code>Top X%</code>를 넘는 구간만 "코골이"로 판정해 저장합니다 — 코골이가 심한 밤이든 조용한 밤이든, 그날 기준으로 가장 튀는 구간만 남습니다.</p>
+    </div>
+
+    <footer>
+      <p><a href="https://github.com/bemoregt/snoring-detector">GitHub 저장소</a> · MIT License</p>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.platform-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.platform-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.platform-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      });
+    });
+
+    function copyInstall(codeId, btn) {
+      const text = document.getElementById(codeId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = '복사됨!';
+        setTimeout(() => { btn.textContent = original; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
